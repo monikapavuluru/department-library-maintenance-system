@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Central Library System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+  body { background: black; color: white; min-height: 100vh; overflow-x: hidden; }
+  .hidden { display: none !important; }
+
+  /* --- LOGIN & RECOVERY --- */
+  .auth-container { min-height: 100vh; display: flex; justify-content: center; align-items: center; background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%); }
+  .login-box { background: rgba(30, 41, 59, 0.9); padding: 40px; border-radius: 20px; border: 1px solid #00ffff; box-shadow: 0 0 40px rgba(0, 255, 255, 0.1); width: 100%; max-width: 400px; text-align: center; }
+  .login-box h1 { color: #00ffff; margin-bottom: 10px; font-size: 24px; }
+  .login-field { margin-bottom: 20px; text-align: left; }
+  .login-field label { color: #00ffff; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-bottom: 8px; display: block; }
+  .login-field input { width: 100%; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: white; outline: none; }
+  .auth-btn { width: 100%; padding: 14px; background: #00ffff; color: #0f172a; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; text-transform: uppercase; margin-top: 10px; }
+  .forgot-link { display: block; margin-top: 20px; color: #94a3b8; text-decoration: none; font-size: 12px; cursor: pointer; }
+
+  /* --- DASHBOARD NAVIGATION --- */
+  nav { background: #1e293b; padding: 0 40px; display: flex; align-items: center; height: 70px; border-bottom: 2px solid #00ffff; position: sticky; top: 0; z-index: 1000; }
+  .nav-brand { font-size: 22px; font-weight: 600; color: #00ffff; margin-right: 40px; }
+  .nav-links { display: flex; gap: 10px; flex-grow: 1; }
+  .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; cursor: pointer; padding: 8px 15px; border-radius: 5px; transition: 0.3s; }
+  .nav-links a:hover, .nav-links a.active { background: rgba(0, 255, 255, 0.1); color: #00ffff; }
+  .logout-btn { color: #ff4d4d !important; border: 1px solid #ff4d4d; padding: 6px 18px !important; border-radius: 20px; font-weight: bold; margin-left: auto; }
+
+  /* --- CONTENT SECTIONS --- */
+  .container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+  .tab-content { display: none; animation: fadeIn 0.4s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  h2 { margin-bottom: 25px; color: #00ffff; display: flex; justify-content: space-between; align-items: center; }
+  .card { background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin-bottom: 20px; }
+
+  /* --- STATS & TABLES --- */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+  .stat-box { background: #111827; padding: 20px; border-radius: 10px; border-top: 3px solid #00ffff; text-align: center; }
+  .stat-box h3 { font-size: 28px; color: #00ffff; margin-top: 5px; }
+  .stat-box p { font-size: 12px; color: #94a3b8; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th { text-align: left; padding: 15px; color: #00ffff; border-bottom: 2px solid #334155; font-size: 13px; text-transform: uppercase; }
+  td { padding: 15px; border-bottom: 1px solid #334155; font-size: 14px; color: #e2e8f0; }
+  .status-badge { font-size: 10px; padding: 3px 8px; border-radius: 12px; font-weight: bold; background: rgba(0, 255, 255, 0.1); color: #00ffff; }
+
+  /* --- PDF DOWNLOAD BUTTON --- */
+  .pdf-btn { background: #10b981; color: white; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .pdf-btn:hover { background: #059669; }
+
+  /* --- MODAL --- */
+  .modal-overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; }
+  .modal-box { background: #1e293b; width: 420px; padding: 30px; border-radius: 15px; border: 1px solid #00ffff; }
+  .btn { padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; }
+  .btn-primary { background: #00ffff; color: #000; }
+  .btn-edit { background: #fbbf24; color: #000; margin-right: 5px; }
+  .btn-delete { background: #ef4444; color: #fff; }
+
+  /* --- PRINT OPTIMIZATION --- */
+  @media print {
+    nav, .pdf-btn, .btn, .auth-container, .modal-overlay, .logout-btn { display: none !important; }
+    body { background: white; color: black; }
+    .container { width: 100%; padding: 0; margin: 0; }
+    .card { background: white !important; border: 1px solid #ddd !important; box-shadow: none !important; color: black !important; }
+    h2, h3, p, th, td, .stat-box h3 { color: black !important; }
+    .stat-box { border: 1px solid #ddd !important; background: #f9f9f9 !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loginSection" class="auth-container">
+    <div class="login-box">
+        <h1>🛠️ Admin Login</h1>
+        <div class="login-field"><label>Admin ID</label><input type="text" id="adminID" placeholder="ADMIN-001"></div>
+        <div class="login-field"><label>Password</label><input type="password" id="adminPass" placeholder="admin123"></div>
+        <button class="auth-btn" onclick="validateLogin()">Login</button>
+        <a class="forgot-link" onclick="showRecovery()">Forgot Password?</a>
+        <p id="loginError" style="color:#ff4d4d; margin-top:15px; display:none; font-size:12px;">Invalid Credentials!</p>
+    </div>
+</div>
+
+<div id="recoverySection" class="auth-container hidden">
+    <div class="login-box">
+        <h1>🔑 Password Reset</h1>
+        <div class="login-field"><label>Birth City?</label><input type="text" id="securityAns"></div>
+        <div class="login-field"><label>New Password</label><input type="password" id="newPassword"></div>
+        <button class="auth-btn" onclick="resetPassword()">Update</button>
+        <button class="auth-btn" style="background:#334155; color:white; margin-top:10px;" onclick="showLogin()">Back</button>
+    </div>
+</div>
+
+<div id="dashboardSection" class="hidden">
+<nav>
+  <div class="nav-brand">🛠️ ADMIN PANEL</div>
+  <div class="nav-links">
+    <a onclick="showTab('reports')" id="l-reports" class="active">Overall Reports</a>
+    <a onclick="showTab('users')" id="l-users">Manage Users</a>
+    <a onclick="showTab('books')" id="l-books">Manage Books</a>
+    <a onclick="showTab('db')" id="l-db">Database</a>
+    <a href="library2.html" class="logout-btn" onclick="location.reload()">Logout</a>
+  </div>
+</nav>
+
+<div class="container" id="printableReport">
+  <div id="reports" class="tab-content active">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h2>System Analytics Report</h2>
+        <button class="pdf-btn" onclick="window.print()">📥 Download PDF Report</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><p>Total Books</p><h3 id="count-books">15</h3></div>
+      <div class="stat-box"><p>Active Members</p><h3 id="count-users">10</h3></div>
+      <div class="stat-box"><p>Issued Today</p><h3>42</h3></div>
+      <div class="stat-box"><p>Pending Returns</p><h3>18</h3></div>
+    </div>
+
+    <div class="card">
+        <h3 style="color:#00ffff; margin-bottom: 15px;">Branch-wise Inventory Status</h3>
+        <table>
+            <thead>
+                <tr><th>Department Branch</th><th>Total Stock</th><th>Available</th><th>Issued</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Computer Science (CSE)</td><td>450</td><td>380</td><td>70</td></tr>
+                <tr><td>Electrical (EEE)</td><td>220</td><td>195</td><td>25</td></tr>
+                <tr><td>Electronics (ECE)</td><td>210</td><td>150</td><td>60</td></tr>
+                <tr><td>Civil Engineering</td><td>180</td><td>160</td><td>20</td></tr>
+                <tr><td>Mechanical Engineering</td><td>150</td><td>130</td><td>20</td></tr>
+                <tr><td>Civil Services (IAS/IPS)</td><td>300</td><td>210</td><td>90</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3 style="color:#00ffff; margin-bottom: 15px;">System Audit Information</h3>
+        <p style="font-size: 14px; margin-bottom: 8px;"><strong>Last Backup:</strong> 28-Mar-2026 09:00 AM</p>
+        <p style="font-size: 14px; margin-bottom: 8px;"><strong>Server Health:</strong> <span style="color:lime">Optimal (99.9% Uptime)</span></p>
+        <p style="font-size: 14px; margin-bottom: 8px;"><strong>Security Protocol:</strong> SSL Encryption (Enabled)</p>
+        <p style="font-size: 12px; color: #94a3b8; border-top: 1px solid #334155; padding-top: 10px; margin-top: 10px;">
+            * This document is an auto-generated administrative summary for the Central Library System.
+        </p>
+    </div>
+
+    <div class="card">
+      <h3 style="color:#00ffff; margin-bottom: 15px;">Recent Activity Log</h3>
+      <table id="activityLog">
+        <thead><tr><th>Date</th><th>Activity Type</th><th>Performed By</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>28-Mar-2026</td><td>System Initialization</td><td>Admin</td><td><span style="color:lime">Success</span></td></tr>
+          <tr><td>28-Mar-2026</td><td>Database Optimization</td><td>System</td><td><span style="color:lime">Complete</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="users" class="tab-content">
+    <h2>User Accounts <button class="btn btn-primary" onclick="openModal('user')">+ Create User</button></h2>
+    <div class="card">
+      <table id="userTable">
+        <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>STU-101</td><td>Arun Kumar</td><td>Student</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td></tr>
+          <tr><td>STU-102</td><td>Sita Sharma</td><td>Student</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td></tr>
+          <tr><td>FAC-201</td><td>Dr. Vikram Seth</td><td>Faculty</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td></tr>
+          <tr><td>STU-103</td><td>Rahul Verma</td><td>Student</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td></tr>
+          <tr><td>LIB-001</td><td>Admin One</td><td>Librarian</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td></tr>
+          <tr><td>STU-104</td><td>Priya Das</td><td>Student</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td></tr>
+          <tr><td>FAC-202</td><td>Prof. Anjali</td><td>Faculty</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td></tr>
+          <tr><td>STU-105</td><td>Kiran Roy</td><td>Student</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td></tr>
+          <tr><td>STU-106</td><td>Amit Shah</td><td>Student</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td></tr>
+          <tr><td>STU-107</td><td>Sneha Kapur</td><td>Student</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="books" class="tab-content">
+    <h2>Book Inventory <button class="btn btn-primary" onclick="openModal('book')">+ Add Book</button></h2>
+    <div class="card">
+      <table id="bookTable">
+        <thead><tr><th>ISBN</th><th>Title</th><th>Author</th><th>Stock</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>CSE-101</td><td>Algorithms</td><td>Cormen</td><td><span class="status-badge">10 / 7 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>CSE-102</td><td>Operating Systems</td><td>Tanenbaum</td><td><span class="status-badge">5 / 2 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>EEE-201</td><td>Electrical Machines</td><td>Bimbhra</td><td><span class="status-badge">8 / 8 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>ECE-301</td><td>Digital Design</td><td>Mano</td><td><span class="status-badge">12 / 5 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>CIV-401</td><td>Structural Analysis</td><td>Hibbeler</td><td><span class="status-badge">6 / 6 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>MECH-501</td><td>Thermodynamics</td><td>Nag</td><td><span class="status-badge">11 / 4 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>IAS-901</td><td>Indian Polity</td><td>Laxmikanth</td><td><span class="status-badge">30 / 18 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>IAS-902</td><td>History of India</td><td>Bipan Chandra</td><td><span class="status-badge">20 / 5 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>CSE-103</td><td>Data Structures</td><td>Weiss</td><td><span class="status-badge">8 / 2 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>EEE-202</td><td>Power Systems</td><td>Kothari</td><td><span class="status-badge">7 / 1 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>ECE-302</td><td>VLSI Design</td><td>Weste</td><td><span class="status-badge">8 / 3 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>CIV-402</td><td>Concrete Tech</td><td>Shetty</td><td><span class="status-badge">10 / 4 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>MECH-502</td><td>Fluid Mechanics</td><td>Rajput</td><td><span class="status-badge">14 / 6 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>IAS-903</td><td>Indian Economy</td><td>Singh</td><td><span class="status-badge">15 / 15 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+          <tr><td>CSE-104</td><td>Networking</td><td>Forouzan</td><td><span class="status-badge">9 / 0 Avail</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button><button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="db" class="tab-content">
+    <h2>Database Maintenance</h2>
+    <div class="card">
+        <div style="display:flex; gap:20px;">
+            <div style="flex:1;">
+                <h3>Backup Data</h3>
+                <p style="color:#94a3b8; font-size:12px; margin:10px 0;">Create a secure point of your current system data.</p>
+                <button class="btn btn-primary" onclick="alert('Database backup successfully generated on server.')">Manual Backup</button>
+            </div>
+            <div style="flex:1; border-left:1px solid #334155; padding-left:20px;">
+                <h3>Restore Data</h3>
+                <p style="color:#94a3b8; font-size:12px; margin:10px 0;">Roll back to the last known stable state.</p>
+                <button class="btn btn-delete" onclick="alert('System restoring from last backup point... please wait.')">Restore Database</button>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="modal-overlay" id="formModal">
+  <div class="modal-box">
+    <h3 id="modalHeading">Details</h3>
+    <input type="hidden" id="entryType"><input type="hidden" id="editFlag" value="-1">
+    <label id="lbl1">ID</label><input type="text" id="inp1">
+    <label id="lbl2">Name</label><input type="text" id="inp2">
+    <label id="lbl3">Author/Role</label><div id="inp3_area"></div>
+    <div id="stock_inputs" style="display:none;"><label>Total</label><input type="number" id="inp4"><label>Issued</label><input type="number" id="inp5"></div>
+    <button class="btn btn-primary" style="width:100%; margin-top:15px;" onclick="saveEntry()">Save Entry</button>
+    <button class="btn" style="width:100%; margin-top:10px; background:#475569; color:white;" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+  let authData = { adminID: "ADMIN-001", adminPass: "admin123", securityAnswer: "Visakhapatnam" };
+  let targetRow = null;
+
+  function validateLogin() {
+    const id = document.getElementById('adminID').value;
+    const pass = document.getElementById('adminPass').value;
+    if (id === authData.adminID && pass === authData.adminPass) {
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('dashboardSection').classList.remove('hidden');
+    } else { document.getElementById('loginError').style.display = 'block'; }
+  }
+
+  function showRecovery() { document.getElementById('loginSection').classList.add('hidden'); document.getElementById('recoverySection').classList.remove('hidden'); }
+  function showLogin() { document.getElementById('recoverySection').classList.add('hidden'); document.getElementById('loginSection').classList.remove('hidden'); }
+  
+  function resetPassword() {
+    const ans = document.getElementById('securityAns').value;
+    const newP = document.getElementById('newPassword').value;
+    if (ans.toLowerCase() === authData.securityAnswer.toLowerCase()) {
+        authData.adminPass = newP; alert("Password updated!"); showLogin();
+    } else { alert("Wrong answer!"); }
+  }
+
+  function showTab(id) {
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('l-' + id).classList.add('active');
+  }
+
+  function openModal(type) {
+    document.getElementById('formModal').style.display = 'flex';
+    document.getElementById('entryType').value = type;
+    document.getElementById('editFlag').value = "-1";
+    document.getElementById('inp1').disabled = false;
+    if(type === 'user') {
+        document.getElementById('lbl1').innerText="ID"; document.getElementById('lbl2').innerText="Name";
+        document.getElementById('inp3_area').innerHTML=`<select id="inp3"><option>Student</option><option>Faculty</option></select>`;
+        document.getElementById('stock_inputs').style.display='none';
+    } else {
+        document.getElementById('lbl1').innerText="ISBN"; document.getElementById('lbl2').innerText="Title";
+        document.getElementById('inp3_area').innerHTML=`<input type="text" id="inp3">`;
+        document.getElementById('stock_inputs').style.display='block';
+    }
+  }
+
+  function closeModal() { document.getElementById('formModal').style.display = 'none'; }
+
+  function editRow(btn, type) {
+    targetRow = btn.closest('tr');
+    openModal(type);
+    document.getElementById('editFlag').value = "1";
+    document.getElementById('inp1').value = targetRow.cells[0].innerText;
+    document.getElementById('inp1').disabled = true;
+    document.getElementById('inp2').value = targetRow.cells[1].innerText;
+    document.getElementById('inp3').value = targetRow.cells[2].innerText;
+  }
+
+  function saveEntry() {
+    const v1 = document.getElementById('inp1').value;
+    const v2 = document.getElementById('inp2').value;
+    const v3 = document.getElementById('inp3').value;
+    const type = document.getElementById('entryType').value;
+    const isEdit = document.getElementById('editFlag').value !== "-1";
+
+    if(isEdit) {
+        targetRow.cells[1].innerText = v2; targetRow.cells[2].innerText = v3;
+    } else {
+        const tableId = type === 'user' ? 'userTable' : 'bookTable';
+        const tbody = document.getElementById(tableId).getElementsByTagName('tbody')[0];
+        const row = tbody.insertRow();
+        if(type === 'user') {
+            row.innerHTML = `<td>${v1}</td><td>${v2}</td><td>${v3}</td><td><button class="btn btn-edit" onclick="editRow(this, 'user')">Edit</button> <button class="btn btn-delete" onclick="deleteRow(this, 'user')">Delete</button></td>`;
+            document.getElementById('count-users').innerText = parseInt(document.getElementById('count-users').innerText) + 1;
+        } else {
+            row.innerHTML = `<td>${v1}</td><td>${v2}</td><td>${v3}</td><td><span class="status-badge">New Entry</span></td><td><button class="btn btn-edit" onclick="editRow(this, 'book')">Edit</button> <button class="btn btn-delete" onclick="deleteRow(this, 'book')">Delete</button></td>`;
+            document.getElementById('count-books').innerText = parseInt(document.getElementById('count-books').innerText) + 1;
+        }
+    }
+    closeModal();
+  }
+
+  function deleteRow(btn, type) {
+    if(confirm("Confirm Delete?")) {
+        const countId = type === 'user' ? 'count-users' : 'count-books';
+        document.getElementById(countId).innerText = parseInt(document.getElementById(countId).innerText) - 1;
+        btn.closest('tr').remove();
+    }
+  }
+
+  function confirmLogout() { if(confirm("Confirm Logout?")) location.reload(); }
+</script>
+</body>
+</html>
